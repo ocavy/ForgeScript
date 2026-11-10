@@ -50,9 +50,9 @@ class Context {
     timezone = "UTC";
     calendar;
     permissionOverwrites;
-    #keywords = {};
-    #environment = {};
-    #localFunctions = {};
+    #keywords = new Map();
+    #environment = new Map();
+    #localFunctions = new Map();
     _reason;
     container;
     constructor(runtime) {
@@ -223,43 +223,59 @@ class Context {
         }
         return await emojis.fetch().catch(this.noop);
     }
-    setEnvironmentKey(name, value) {
-        return (this.#environment[name] = value);
-    }
     traverseDeleteEnvironmentKey(...keys) {
-        let data = this.#environment;
-        for (let i = 0, len = keys.length - 1; i < len; i++) {
-            const key = keys[i];
-            if (!(key in data))
+        const [first, ...rest] = keys;
+        if (first === undefined)
+            return false;
+        if (!rest.length)
+            return this.#environment.delete(first);
+        if (!this.#environment.has(first))
+            return false;
+        let data = this.#environment.get(first);
+        for (let i = 0, len = rest.length - 1; i < len; i++) {
+            const key = rest[i];
+            if (typeof data !== "object" || data === null || !Object.hasOwn(data, key))
                 return false;
             data = data[key];
         }
-        const key = keys[keys.length - 1];
+        if (typeof data !== "object" || data === null)
+            return false;
+        const key = rest[rest.length - 1];
         if (Array.isArray(data))
             return data.splice(Number(key), 1);
         return delete data[key];
     }
     traverseAddEnvironmentKey(value, ...keys) {
-        let data = this.#environment;
-        for (let i = 0, len = keys.length - 1; i < len; i++) {
-            const key = keys[i];
-            if (!(key in data))
+        const [first, ...rest] = keys;
+        if (first === undefined)
+            return false;
+        if (!rest.length) {
+            this.#environment.set(first, value);
+            return true;
+        }
+        if (!this.#environment.has(first))
+            return false;
+        let data = this.#environment.get(first);
+        for (let i = 0, len = rest.length - 1; i < len; i++) {
+            const key = rest[i];
+            if (typeof data !== "object" || data === null || !Object.hasOwn(data, key))
                 return false;
             data = data[key];
         }
-        const lastKey = keys[keys.length - 1];
+        if (typeof data !== "object" || data === null)
+            return false;
+        const lastKey = rest[rest.length - 1];
+        if (lastKey === "__proto__")
+            return false;
         data[lastKey] = value;
         return true;
-    }
-    deleteEnvironmentKey(name) {
-        return delete this.#environment[name];
     }
     static traverseGetValue(previous, ...args) {
         if (!previous)
             return previous;
         for (let i = 0, len = args.length; i < len; i++) {
             const key = args[i];
-            if (!(key in previous))
+            if (!Object.hasOwn(previous, key))
                 return;
             previous = previous[key];
             if (typeof previous !== "object" || previous === null)
@@ -268,34 +284,49 @@ class Context {
         return previous;
     }
     getEnvironmentKey(...args) {
-        return Context.traverseGetValue(this.#environment, ...args);
+        const [first, ...rest] = args;
+        if (first === undefined || !this.#environment.has(first))
+            return undefined;
+        const value = this.#environment.get(first);
+        if (!rest.length || typeof value !== "object" || value === null)
+            return value;
+        return Context.traverseGetValue(value, ...rest);
+    }
+    setEnvironmentKey(name, value) {
+        this.#environment.set(name, value);
+        return value;
+    }
+    deleteEnvironmentKey(name) {
+        return this.#environment.delete(name);
     }
     getKeyword(name) {
-        return this.#keywords[name];
+        return this.#keywords.get(name);
     }
     deleteKeyword(name) {
-        return delete this.#keywords[name];
+        return this.#keywords.delete(name);
     }
     setKeyword(name, value) {
-        return (this.#keywords[name] = value);
+        this.#keywords.set(name, value);
+        return value;
     }
     hasKeyword(name) {
-        return name in this.#keywords;
+        return this.#keywords.has(name);
     }
     getLocalFunction(name) {
-        return this.#localFunctions[name];
+        return this.#localFunctions.get(name);
     }
     deleteLocalFunction(name) {
-        return delete this.#localFunctions[name];
+        return this.#localFunctions.delete(name);
     }
     setLocalFunction(name, data) {
-        return (this.#localFunctions[name] = data);
+        this.#localFunctions.set(name, data);
+        return data;
     }
     clearKeywords() {
-        this.#keywords = {};
+        this.#keywords = new Map();
     }
     clearEnvironment() {
-        this.#environment = {};
+        this.#environment = new Map();
     }
     isSelectMenu() {
         return !!this.interaction && this.interaction.isAnySelectMenu();
@@ -339,9 +370,9 @@ class Context {
      */
     clone(props, syncVars = false) {
         const empty = this.cloneEmpty();
-        empty.#keywords = syncVars ? this.#keywords : { ...this.#keywords };
-        empty.#environment = syncVars ? this.#environment : { ...this.#environment };
-        empty.#localFunctions = syncVars ? this.#localFunctions : { ...this.#localFunctions };
+        empty.#keywords = syncVars ? this.#keywords : new Map(this.#keywords);
+        empty.#environment = syncVars ? this.#environment : new Map(this.#environment);
+        empty.#localFunctions = syncVars ? this.#localFunctions : new Map(this.#localFunctions);
         if (props) {
             const keys = Object.keys(props);
             for (let i = 0, len = keys.length; i < len; i++) {

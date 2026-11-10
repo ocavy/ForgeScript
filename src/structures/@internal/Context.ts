@@ -144,9 +144,9 @@ export class Context {
 
     permissionOverwrites?: OverwriteResolvable[]
 
-    #keywords: Record<string, unknown> = {}
-    #environment: Record<string, unknown> = {}
-    #localFunctions: Record<string, ILocalFunctionData> = {}
+    #keywords = new Map<string, unknown>()
+    #environment = new Map<string, unknown>()
+    #localFunctions = new Map<string, ILocalFunctionData>()
 
     private _reason?: string
 
@@ -352,51 +352,69 @@ export class Context {
         return await emojis.fetch().catch(this.noop)
     }
 
-    public setEnvironmentKey(name: string, value: unknown) {
-        return (this.#environment[name] = value)
-    }
-
     public traverseDeleteEnvironmentKey(...keys: string[]) {
-        let data = this.#environment
-        for (let i = 0, len = keys.length - 1; i < len; i++) {
-            const key = keys[i]
-            if (!(key in data))
+        const [first, ...rest] = keys
+        if (first === undefined) return false
+
+        if (!rest.length)
+            return this.#environment.delete(first)
+
+        if (!this.#environment.has(first))
+            return false
+
+        let data = this.#environment.get(first) as Record<string, unknown>
+        for (let i = 0, len = rest.length - 1; i < len; i++) {
+            const key = rest[i]
+            if (typeof data !== "object" || data === null || !Object.hasOwn(data, key))
                 return false
             data = data[key] as Record<string, unknown>
         }
 
-        const key = keys[keys.length - 1]
+        if (typeof data !== "object" || data === null)
+            return false
+
+        const key = rest[rest.length - 1]
         if (Array.isArray(data))
             return data.splice(Number(key), 1)
         return delete data[key]
     }
 
     public traverseAddEnvironmentKey(value: unknown, ...keys: string[]) {
-        let data = this.#environment
-        for (let i = 0, len = keys.length - 1; i < len; i++) {
-            const key = keys[i]
-            if (!(key in data))
+        const [first, ...rest] = keys
+        if (first === undefined) return false
+
+        if (!rest.length) {
+            this.#environment.set(first, value)
+            return true
+        }
+
+        if (!this.#environment.has(first))
+            return false
+
+        let data = this.#environment.get(first) as Record<string, unknown>
+        for (let i = 0, len = rest.length - 1; i < len; i++) {
+            const key = rest[i]
+            if (typeof data !== "object" || data === null || !Object.hasOwn(data, key))
                 return false
             data = data[key] as Record<string, unknown>
         }
 
-        const lastKey = keys[keys.length - 1]
-        data[lastKey] = value
+        if (typeof data !== "object" || data === null)
+            return false
 
+        const lastKey = rest[rest.length - 1]
+        if (lastKey === "__proto__") return false
+
+        data[lastKey] = value
         return true
     }
 
-    public deleteEnvironmentKey(name: string) {
-        return delete this.#environment[name]
-    }
-
     public static traverseGetValue(previous: object, ...args: string[]) {
-        if (!previous)
-            return previous
+        if (!previous) return previous
 
         for (let i = 0, len = args.length; i < len; i++) {
             const key = args[i]
-            if (!(key in previous)) return
+            if (!Object.hasOwn(previous, key)) return
             previous = previous[key as keyof typeof previous]
             if (typeof previous !== "object" || previous === null) break
         }
@@ -405,43 +423,62 @@ export class Context {
     }
 
     public getEnvironmentKey(...args: string[]) {
-        return Context.traverseGetValue(this.#environment, ...args)
+        const [first, ...rest] = args
+        if (first === undefined || !this.#environment.has(first))
+            return undefined
+
+        const value = this.#environment.get(first)
+        if (!rest.length || typeof value !== "object" || value === null)
+            return value
+
+        return Context.traverseGetValue(value, ...rest)
+    }
+
+    public setEnvironmentKey(name: string, value: unknown) {
+        this.#environment.set(name, value)
+        return value
+    }
+
+    public deleteEnvironmentKey(name: string) {
+        return this.#environment.delete(name)
     }
 
     public getKeyword(name: string) {
-        return this.#keywords[name]
+        return this.#keywords.get(name)
     }
 
     public deleteKeyword(name: string) {
-        return delete this.#keywords[name]
+        return this.#keywords.delete(name)
     }
 
     public setKeyword(name: string, value: unknown) {
-        return (this.#keywords[name] = value)
+        this.#keywords.set(name, value)
+        return value
     }
 
     public hasKeyword(name: string) {
-        return name in this.#keywords
+        return this.#keywords.has(name)
     }
 
     public getLocalFunction(name: string) {
-        return this.#localFunctions[name]
+        return this.#localFunctions.get(name)
     }
 
     public deleteLocalFunction(name: string) {
-        return delete this.#localFunctions[name]
+        return this.#localFunctions.delete(name)
     }
 
     public setLocalFunction(name: string, data: ILocalFunctionData) {
-        return (this.#localFunctions[name] = data)
+        this.#localFunctions.set(name, data)
+        return data
     }
 
     public clearKeywords() {
-        this.#keywords = {}
+        this.#keywords = new Map()
     }
 
     public clearEnvironment() {
-        this.#environment = {}
+        this.#environment = new Map()
     }
 
     public isSelectMenu(): this is this & { get interaction(): AnySelectMenuInteraction } {
@@ -498,9 +535,9 @@ export class Context {
     public clone(props?: Partial<IRunnable>, syncVars = false) {
         const empty = this.cloneEmpty()
 
-        empty.#keywords = syncVars ? this.#keywords : { ...this.#keywords }
-        empty.#environment = syncVars ? this.#environment : { ...this.#environment }
-        empty.#localFunctions = syncVars ? this.#localFunctions : { ...this.#localFunctions }
+        empty.#keywords = syncVars ? this.#keywords : new Map(this.#keywords)
+        empty.#environment = syncVars ? this.#environment : new Map(this.#environment)
+        empty.#localFunctions = syncVars ? this.#localFunctions : new Map(this.#localFunctions)
 
         if (props) {
             const keys = Object.keys(props)

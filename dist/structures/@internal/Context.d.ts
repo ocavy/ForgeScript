@@ -130,17 +130,17 @@ export declare class Context {
      * @returns
      */
     fetchApplicationEmojis(once?: boolean): Promise<void | import("discord.js").Collection<string, import("discord.js").ApplicationEmoji>>;
-    setEnvironmentKey(name: string, value: unknown): unknown;
     traverseDeleteEnvironmentKey(...keys: string[]): boolean | any[];
     traverseAddEnvironmentKey(value: unknown, ...keys: string[]): boolean;
-    deleteEnvironmentKey(name: string): boolean;
     static traverseGetValue(previous: object, ...args: string[]): object | undefined;
-    getEnvironmentKey(...args: string[]): object | undefined;
+    getEnvironmentKey(...args: string[]): unknown;
+    setEnvironmentKey(name: string, value: unknown): unknown;
+    deleteEnvironmentKey(name: string): boolean;
     getKeyword(name: string): unknown;
     deleteKeyword(name: string): boolean;
     setKeyword(name: string, value: unknown): unknown;
     hasKeyword(name: string): boolean;
-    getLocalFunction(name: string): ILocalFunctionData;
+    getLocalFunction(name: string): ILocalFunctionData | undefined;
     deleteLocalFunction(name: string): boolean;
     setLocalFunction(name: string, data: ILocalFunctionData): ILocalFunctionData;
     clearKeywords(): void;

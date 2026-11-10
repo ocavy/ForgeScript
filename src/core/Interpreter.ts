@@ -118,17 +118,17 @@ export interface IRunnable {
     /**
      * The already existing variables defined with $let
      */
-    keywords?: Record<string, unknown>
+    keywords?: Map<string, unknown>
 
     /**
      * The already existing env variables
      */
-    environment?: Record<string, unknown>
+    environment?: Map<string, unknown>
 
     /**
      * The already existing local functions
      */
-    localFunctions?: Record<string, ILocalFunctionData>
+    localFunctions?: Map<string, ILocalFunctionData>
 
     /**
      * The args used in the message command
