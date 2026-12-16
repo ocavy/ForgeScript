@@ -12,9 +12,7 @@ ForgeScript is a comprehensive package that empowers you to effortlessly interac
         2. [Registering from a root folder](#registering-from-a-root-folder)
 3. [Extensions](#extensions)
 4. [Limitations](#limitations)
-5. [Update Frequency](#update-frequency)
-6. [Function Documentation](https://docs.botforge.org/)
-7. [Library Documentation](https://tryforge.github.io/ForgeScript/index.html)
+5. [Library Documentation](https://ocavy.github.io/ForgeScript/index.html)
 
 </strong>
 
@@ -30,11 +28,11 @@ Make sure you have <strong>node.js</strong> installed, and greater than or equal
 
 **Main**
 ```bash
-npm i https://github.com/tryforge/ForgeScript/tree/main
+npm i https://github.com/ocavy/ForgeScript/tree/main
 ```
 **Dev**
 ```bash
-npm i https://github.com/tryforge/ForgeScript/tree/dev
+npm i https://github.com/ocavy/ForgeScript/tree/dev
 ```
 
 </details>
@@ -52,7 +50,7 @@ This section will guide you through initializing a client and loading commands f
 ### Client Initialization
 We will write the following for a basic bot initialization, in a `index.js` file:
 ```js
-const { ForgeClient } = require("@tryforge/forgescript")
+const { ForgeClient } = require("@ocavy/forgescript")
 
 const client = new ForgeClient({
     intents: [

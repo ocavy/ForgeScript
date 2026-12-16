@@ -1,13 +1,15 @@
 {
-  "name": "@tryforge/forgescript",
+  "name": "@ocavy/forgescript",
   "version": "2.9.0",
   "description": "ForgeScript is a comprehensive package that empowers you to effortlessly interact with Discord's API. It ensures scripting remains easy to learn and consistently effective.",
   "types": "dist/index.d.ts",
   "main": "dist/index.js",
   "scripts": {
     "prepublishOnly": "tsc",
-    "build": "tsc -p tsconfig.build.json && node dist/@build/license && tsc -p tsconfig.json",
-    "docgen": "npm run build && typedoc ./src --out ./docs && node dist/docgen && tsc -p tsconfig.json",
+    "check": "tsc --noEmit",
+    "compile": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json && node dist/@build/license && npm run compile",
+    "docgen": "npm run build && typedoc && node dist/docgen && npm run compile",
     "eslint": "eslint ./src/**/*.ts --fix",
     "commit": "npm run docgen && node dist/@build/commit",
     "test": "npm run build && node dist/__tests__/runner"
@@ -31,14 +33,17 @@
     "api",
     "bot"
   ],
-  "author": "ruben40000",
+  "author": {
+    "name": "xNickyDev",
+    "url": "https://github.com/xNickyDev/"
+  },
   "contributors": [],
   "license": "LGPL-3.0-or-later",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/cli-color": "^2.0.6",
     "@types/express": "^5.0.6",
-    "@types/lodash": "^4.17.27",
+    "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.5",
     "@typescript-eslint/eslint-plugin": "^8.71.1",
     "@typescript-eslint/parser": "^8.71.1",
@@ -47,7 +52,7 @@
     "eslint-config-prettier": "^10.1.8",
     "express": "^5.3.0",
     "globals": "^17.14.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "typedoc": "^0.28.19",
     "typescript": "^6.0.2"
   },
@@ -56,7 +61,7 @@
     "discord.js": "^14.28.1",
     "ms-utility": "^3.3.0",
     "tiny-typed-emitter": "^2.1.0",
-    "undici": "^7.30.2"
+    "undici": "^7.30.5"
   },
   "engines": {
     "node": ">=22.0.0"

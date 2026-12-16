@@ -16,7 +16,7 @@ Once opened, open a terminal, and run the following commands:
     npm init --y
     ```
 3.  ```bash
-    npm i typescript github:tryforge/ForgeScript#dev --save-dev
+    npm i typescript github:ocavy/ForgeScript#dev --save-dev
     ```
 4.  ```bash
     tsc --init --target es2022 --rootdir src --outdir dist
@@ -39,7 +39,7 @@ If you want to generate metadata and docs for your extension, **do not** push yo
 ## Generating Metadata & Docs
 In order to generate metadata and docs for your extension, you will need to create a new `docgen.ts` file in your `src` root folder containing this code:
 ```ts
-import { generateMetadata } from "@tryforge/forgescript" 
+import { generateMetadata } from "@ocavy/forgescript" 
 
 generateMetadata(`${__dirname}/native`, "native")
 ```
