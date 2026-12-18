@@ -84,12 +84,12 @@ export interface IRunnable {
      * The context this code will run in
      */
     obj: Sendable
-    
+
     /**
      * The command used for this execution
      */
     command: BaseCommand<unknown> | null
-    
+
     /**
      * Whether to suppress sending the response to discord.
      */
@@ -109,6 +109,11 @@ export interface IRunnable {
      * Whether to suppress errors from being sent to discord, and be sent to console instead
      */
     redirectErrorsToConsole?: boolean
+
+    /**
+     * The code to run when an error is redirected to console, set by $suppressErrors
+     */
+    errorCode?: (ctx: Context, error: string) => Promise<Return>
 
     /**
      * The old and new states of an event
@@ -156,7 +161,7 @@ export class Interpreter {
                 const { guildIDs, userIDs } = runtime.client.options.restrictions
                 const guildID = ctx.guild?.id
                 const authorID = ctx.user?.id
-    
+
                 if (userIDs?.length && authorID && !userIDs.includes(authorID)) return null
                 else if (guildIDs?.length && guildID && !guildIDs.includes(guildID)) return null
             }
@@ -185,8 +190,8 @@ export class Interpreter {
                 }
 
                 return null
-            }            
-            
+            }
+
             content = runtime.data.resolve(args)
         }
 
