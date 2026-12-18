@@ -8,7 +8,7 @@ import { ArgType, IExtendedCompiledFunctionField, NativeFunction } from "../../s
 export default new NativeFunction({
     name: "$suppressErrors",
     version: "2.9.0",
-    description: "Suppresses possible outcoming errors that are sent to channel",
+    description: "Suppresses possible outcoming errors that are sent to the channel",
     brackets: false,
     unwrap: false,
     args: [
@@ -29,9 +29,8 @@ export default new NativeFunction({
     async execute(ctx) {
         const code = this.data.fields?.[0] as IExtendedCompiledFunctionField | undefined
 
-        ctx.runtime.redirectErrorsToConsole = true
-
         if (!code) {
+            ctx.runtime.redirectErrorsToConsole = true
             ctx.runtime.errorCode = undefined
             return this.success()
         }
@@ -40,6 +39,7 @@ export default new NativeFunction({
         if (!this["isValidReturnType"](rt)) return rt
         const [name] = args
 
+        ctx.runtime.redirectErrorsToConsole = true
         ctx.runtime.errorCode = async (c, error) => {
             if (name) c.setEnvironmentKey(name, error)
             return this["resolveCode"](c, code)
